@@ -199,7 +199,7 @@ export default function OFTTCNotificationEmail({
             {/* Footer */}
             <Section className="bg-gray-50 px-10 py-5 text-center">
               <Text className="text-gray-500 text-xs m-0">
-                Fertility Billing Services
+                Fertility Billing Solutions
                 <br />
                 Questions? Contact our billing department.
               </Text>

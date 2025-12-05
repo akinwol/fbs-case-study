@@ -147,8 +147,12 @@ export default function TaxReceiptView({
 
         {/* Important Information */}
         <div
-          className="bg-amber-50 border-l-4 border-amber-500 px-10 py-5"
-          style={{ pageBreakInside: "avoid", breakInside: "avoid" }}
+          className="bg-amber-50 border-l-4 border-amber-500 px-10 py-5 mt-8"
+          style={{
+            pageBreakInside: "avoid",
+            breakInside: "avoid",
+            pageBreakBefore: "auto",
+          }}
         >
           <h3 className="text-amber-800 text-sm font-bold mb-3">
             Important Information
@@ -190,7 +194,7 @@ export default function TaxReceiptView({
         {/* Footer */}
         <div className="bg-gray-50 px-10 py-5 text-center">
           <p className="text-gray-500 text-xs">
-            Fertility Billing Services
+            Fertility Billing Solutions
             <br />
             Questions? Contact our billing department.
           </p>
