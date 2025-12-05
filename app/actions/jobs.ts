@@ -52,8 +52,9 @@ export async function simulateJobError(taxYear: number) {
       })
       .returning();
 
-    // Revalidate the home page to show updated data
+    // Revalidate pages to show updated data
     revalidatePath("/");
+    revalidatePath("/calculations");
 
     return {
       success: true,
@@ -171,8 +172,9 @@ export async function createJob(taxYear: number, retryJobId?: string) {
       return completedJob;
     });
 
-    // Revalidate the home page to show updated data
+    // Revalidate pages to show updated data
     revalidatePath("/");
+    revalidatePath("/calculations");
 
     return {
       success: true,

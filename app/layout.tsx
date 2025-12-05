@@ -1,6 +1,7 @@
 import './globals.css'
 import { Inter } from 'next/font/google'
 import AdminNav from '@/components/admin-nav'
+import { Toaster } from 'sonner'
 
 export const metadata = {
   metadataBase: new URL('https://postgres-drizzle.vercel.app'),
@@ -23,6 +24,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.variable}>
+        <Toaster position="top-right" richColors />
         <AdminNav />
         <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
           {children}

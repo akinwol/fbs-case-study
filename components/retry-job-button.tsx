@@ -1,7 +1,8 @@
 "use client";
 
-import { useTransition, useState } from "react";
+import { useTransition } from "react";
 import { createJob } from "@/app/actions/jobs";
+import { toast } from "sonner";
 
 interface RetryJobButtonProps {
   jobId: string;
@@ -10,41 +11,37 @@ interface RetryJobButtonProps {
 
 export function RetryJobButton({ jobId, taxYear }: RetryJobButtonProps) {
   const [isPending, startTransition] = useTransition();
-  const [message, setMessage] = useState<string | null>(null);
 
   const handleRetry = () => {
-    setMessage(null);
     startTransition(async () => {
       const result = await createJob(taxYear, jobId);
 
       if (result.success) {
-        setMessage("Job retried successfully!");
+        toast.success("Job retried successfully!", {
+          description: `Job ID: ${jobId.slice(0, 8)}...`,
+        });
       } else {
-        setMessage(result.error || "Failed to retry job");
+        toast.error("Failed to retry job", {
+          description: result.error || "An unknown error occurred",
+        });
       }
     });
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      <button
-        onClick={handleRetry}
-        disabled={isPending}
-        className={`
-          px-3 py-1 text-sm rounded-md font-medium transition-all
-          ${
-            isPending
-              ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-              : "bg-green-600 text-white hover:bg-green-700"
-          }
-        `}
-      >
-        {isPending ? "Retrying..." : "Retry"}
-      </button>
-
-      {message && (
-        <div className="text-xs text-green-700">{message}</div>
-      )}
-    </div>
+    <button
+      onClick={handleRetry}
+      disabled={isPending}
+      className={`
+        px-3 py-1 text-sm rounded-md font-medium transition-all
+        ${
+          isPending
+            ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+            : "bg-green-600 text-white hover:bg-green-700"
+        }
+      `}
+    >
+      {isPending ? "Retrying..." : "Retry"}
+    </button>
   );
 }
