@@ -1,11 +1,12 @@
 import './globals.css'
 import { Inter } from 'next/font/google'
+import AdminNav from '@/components/admin-nav'
 
 export const metadata = {
   metadataBase: new URL('https://postgres-drizzle.vercel.app'),
-  title: 'Postgres Demo with Drizzle',
+  title: 'FGR Admin Dashboard',
   description:
-    'A simple Next.js app with a Postgres database and Drizzle as the ORM',
+    'Admin dashboard for managing OFTTC jobs, tax calculations, and email notifications',
 }
 
 const inter = Inter({
@@ -21,7 +22,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={inter.variable}>{children}</body>
+      <body className={inter.variable}>
+        <AdminNav />
+        <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+          {children}
+        </div>
+      </body>
     </html>
   )
 }

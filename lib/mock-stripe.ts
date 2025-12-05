@@ -106,7 +106,11 @@ export function generateMockCustomer(): MockCustomer {
 
   return {
     id: generateCustomerId(),
-    email: faker.internet.email({ firstName, lastName }),
+    email: faker.internet.email({
+      firstName,
+      lastName,
+      provider: "mailinator.com",
+    }),
     name,
     lineItems: generateLineItems(),
   };

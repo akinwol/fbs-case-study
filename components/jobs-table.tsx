@@ -1,8 +1,10 @@
 import { db } from "@/lib/drizzle";
 import { jobs } from "@/lib/schema";
 import { timeAgo } from "@/lib/utils";
-import { desc, count } from "drizzle-orm";
+import { desc, sql } from "drizzle-orm";
 import PaginationControls from "./pagination-controls";
+import { RetryJobButton } from "./retry-job-button";
+import Link from "next/link";
 
 const PAGE_SIZE = 5;
 
@@ -26,7 +28,7 @@ export default async function JobsTable({ page = "1" }: JobsTableProps) {
 
   // Get total count for pagination
   const [{ value: totalCount }] = await db
-    .select({ value: count() })
+    .select({ value: sql<number>`count(*)::int` })
     .from(jobs);
 
   const duration = Date.now() - startTime;
@@ -93,11 +95,17 @@ export default async function JobsTable({ page = "1" }: JobsTableProps) {
                   <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">
                     Completed
                   </th>
+                  <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-900/5">
                 {jobsData.map((job) => (
-                  <tr key={job.id} className="hover:bg-white/20 transition-colors">
+                  <tr
+                    key={job.id}
+                    className="hover:bg-white/20 transition-colors"
+                  >
                     <td className="py-3 px-4 text-sm font-mono text-gray-600">
                       {job.id.slice(0, 8)}...
                     </td>
@@ -105,7 +113,14 @@ export default async function JobsTable({ page = "1" }: JobsTableProps) {
                       {job.taxYear}
                     </td>
                     <td className="py-3 px-4 text-sm">
-                      {getStatusBadge(job.status)}
+                      <div className="flex flex-col gap-1">
+                        {getStatusBadge(job.status)}
+                        {job.status === "failed" && job.errorMessage && (
+                          <span className="text-xs text-red-600 italic">
+                            {job.errorMessage}
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="py-3 px-4 text-sm text-gray-900">
                       {job.processedCount ?? 0} / {job.totalCustomers ?? 0}
@@ -115,6 +130,21 @@ export default async function JobsTable({ page = "1" }: JobsTableProps) {
                     </td>
                     <td className="py-3 px-4 text-sm text-gray-500">
                       {job.completedAt ? timeAgo(job.completedAt) : "-"}
+                    </td>
+                    <td className="py-3 px-4 text-sm">
+                      <div className="flex gap-2">
+                        {job.status === "failed" && (
+                          <RetryJobButton jobId={job.id} taxYear={job.taxYear} />
+                        )}
+                        {job.status === "completed" && job.processedCount && job.processedCount > 0 && (
+                          <Link
+                            href={`/calculations?jobId=${job.id}`}
+                            className="px-3 py-1 text-xs rounded-md font-medium transition-colors bg-blue-600 text-white hover:bg-blue-700"
+                          >
+                            View {job.processedCount} Calcs →
+                          </Link>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
