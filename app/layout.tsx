@@ -1,6 +1,6 @@
 import './globals.css'
 import { Inter } from 'next/font/google'
-import AdminNav from '@/components/admin-nav'
+import ConditionalNav from '@/components/conditional-nav'
 import { Toaster } from 'sonner'
 
 export const metadata = {
@@ -25,7 +25,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={inter.variable}>
         <Toaster position="top-right" richColors />
-        <AdminNav />
+        <ConditionalNav />
         <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
           {children}
         </div>

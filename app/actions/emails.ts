@@ -6,6 +6,10 @@ import { eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { Resend } from "resend";
 import OFTTCNotificationEmail from "@/emails/ofttc-notification-only";
+import {
+  createTokenForCalculation,
+  revokeOldTokens,
+} from "@/lib/secure-tokens";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -19,6 +23,7 @@ type EmailData = {
   calculatedCredit: string | null;
   totalPaid: string | null;
   eligibleAmount: string | null;
+  taxCalculationId: string;
 };
 
 /**
@@ -29,9 +34,13 @@ async function sendEmailAndUpdateStatus(emailData: EmailData): Promise<{
   error?: string;
 }> {
   try {
+    // Revoke old tokens and create new secure token
+    await revokeOldTokens(emailData.taxCalculationId);
+    const token = await createTokenForCalculation(emailData.taxCalculationId);
+
     const portalLink = `${
       process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
-    }/view-calculation/${emailData.customerId}`;
+    }/tax-receipt/${token}`;
 
     // Send email using Resend
     const result = await resend.emails.send({
@@ -162,6 +171,7 @@ export async function sendPendingEmails() {
         calculatedCredit: taxCalculations.calculatedCredit,
         totalPaid: taxCalculations.totalPaid,
         eligibleAmount: taxCalculations.eligibleAmount,
+        taxCalculationId: taxCalculations.id,
       })
       .from(emails)
       .innerJoin(
@@ -228,6 +238,7 @@ export async function retryFailedEmail(emailId: string) {
         calculatedCredit: taxCalculations.calculatedCredit,
         totalPaid: taxCalculations.totalPaid,
         eligibleAmount: taxCalculations.eligibleAmount,
+        taxCalculationId: taxCalculations.id,
       })
       .from(emails)
       .innerJoin(

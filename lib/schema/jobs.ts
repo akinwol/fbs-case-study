@@ -78,3 +78,15 @@ export const emails = pgTable("emails", {
     () => taxCalculations.id
   ),
 });
+
+export const secureTokens = pgTable("secure_tokens", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  token: text("token").notNull().unique(),
+  taxCalculationId: uuid("tax_calculation_id")
+    .notNull()
+    .references(() => taxCalculations.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  usedAt: timestamp("used_at"),
+  isRevoked: integer("is_revoked").default(0).notNull(), // 0 = false, 1 = true (SQLite compatible)
+});
