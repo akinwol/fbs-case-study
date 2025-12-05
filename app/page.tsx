@@ -1,13 +1,18 @@
-import Image from 'next/image'
-import Link from 'next/link'
-import { Suspense } from 'react'
-import Table from '@/components/table'
-import TablePlaceholder from '@/components/table-placeholder'
-import ExpandingArrow from '@/components/expanding-arrow'
+import Image from "next/image";
+import Link from "next/link";
+import { Suspense } from "react";
+import JobsTable from "@/components/jobs-table";
+import TablePlaceholder from "@/components/table-placeholder";
+import ExpandingArrow from "@/components/expanding-arrow";
+import { CreateJobButton } from "@/components/create-job-button";
 
-export const dynamic = 'force-dynamic'
+export const dynamic = "force-dynamic";
 
-export default function Home() {
+interface HomeProps {
+  searchParams: { page?: string };
+}
+
+export default function Home({ searchParams }: HomeProps) {
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center">
       <Link
@@ -20,18 +25,25 @@ export default function Home() {
       <h1 className="pt-4 pb-8 bg-gradient-to-br from-black via-[#171717] to-[#4b4b4b] bg-clip-text text-center text-4xl font-medium tracking-tight text-transparent md:text-7xl">
         Postgres on Vercel
       </h1>
-      <Suspense fallback={<TablePlaceholder />}>
-        <Table />
-      </Suspense>
+      <div className="mt-8 w-full max-w-md">
+        <CreateJobButton />
+      </div>
+
+      <div className="mt-8 w-full px-4">
+        <Suspense fallback={<TablePlaceholder />}>
+          <JobsTable page={searchParams.page} />
+        </Suspense>
+      </div>
+
       <p className="font-light text-gray-600 w-full max-w-lg text-center mt-6">
-        Postgres demo with{' '}
+        Postgres demo with{" "}
         <Link
           href="https://github.com/drizzle-team/drizzle-orm"
           className="font-medium underline underline-offset-4 hover:text-black transition-colors"
         >
           Drizzle
-        </Link>{' '}
-        as the ORM. <br /> Built with{' '}
+        </Link>{" "}
+        as the ORM. <br /> Built with{" "}
         <Link
           href="https://nextjs.org/docs"
           className="font-medium underline underline-offset-4 hover:text-black transition-colors"
@@ -87,5 +99,5 @@ export default function Home() {
         </Link>
       </div>
     </main>
-  )
+  );
 }
