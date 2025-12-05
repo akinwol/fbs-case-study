@@ -18,6 +18,14 @@ export const jobStatusEnum = pgEnum("job_status", [
 
 export const jobTypeEnum = pgEnum("job_type", ["ofttc"]);
 
+export const emailStatusEnum = pgEnum("email_status", [
+  "pending",
+  "sent",
+  "failed",
+]);
+
+export const emailTypesEnum = pgEnum("email_types", ["ofttc_notification"]);
+
 export const jobs = pgTable("jobs", {
   id: uuid("id").primaryKey().defaultRandom(),
   type: jobTypeEnum("type").notNull(),
@@ -48,20 +56,25 @@ export const taxCalculations = pgTable("tax_calculations", {
   calculatedCredit: decimal("calculated_credit", { precision: 10, scale: 2 }),
   details: jsonb("details"), // category breakdown
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export const emails = pgTable("emails", {
   id: uuid("id").primaryKey().defaultRandom(),
-  type: text("type").notNull(), // 'ofttc_notification'
+  type: emailTypesEnum("type").notNull(), // 'ofttc_notification'
   referenceId: uuid("reference_id"),
   referenceType: text("reference_type"), // 'tax_calculation'
   customerId: text("customer_id"),
   recipientEmail: text("recipient_email").notNull(),
   recipientName: text("recipient_name"),
   templateId: text("template_id"),
-  status: text("status").notNull(), // 'pending', 'sent', 'failed'
+  status: emailStatusEnum("status").notNull(), // 'pending', 'sent', 'failed'
   errorMessage: text("error_message"),
   sentAt: timestamp("sent_at"),
   resendMessageId: text("resend_message_id"),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  taxCalculationId: uuid("tax_calculation_id").references(
+    () => taxCalculations.id
+  ),
 });

@@ -44,6 +44,31 @@ export default function TaxCalcDetailsRow({
     return Math.floor(seconds) + " seconds ago";
   };
 
+  // Get email status badge
+  const getEmailStatusBadge = (status: string | null) => {
+    if (!status) {
+      return (
+        <span className="px-2 py-1 text-xs rounded-md bg-gray-100 text-gray-600">
+          Not Set Up
+        </span>
+      );
+    }
+
+    const statusConfig = {
+      pending: { bg: "bg-yellow-100", text: "text-yellow-700", label: "Pending" },
+      sent: { bg: "bg-green-100", text: "text-green-700", label: "Sent" },
+      failed: { bg: "bg-red-100", text: "text-red-700", label: "Failed" },
+    };
+
+    const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending;
+
+    return (
+      <span className={`px-2 py-1 text-xs rounded-md ${config.bg} ${config.text}`}>
+        {config.label}
+      </span>
+    );
+  };
+
   return (
     <>
       <tr className="hover:bg-white/20 transition-colors">
@@ -74,6 +99,9 @@ export default function TaxCalcDetailsRow({
             {calculation.jobId.slice(0, 8)}...
           </Link>
         </td>
+        <td className="py-3 px-4 text-sm">
+          {getEmailStatusBadge(calculation.emailStatus)}
+        </td>
         <td className="py-3 px-4 text-sm text-gray-500">
           {timeAgo(calculation.createdAt)}
         </td>
@@ -89,7 +117,7 @@ export default function TaxCalcDetailsRow({
 
       {isExpanded && (
         <tr>
-          <td colSpan={10} className="bg-gray-50/50 px-4 py-4">
+          <td colSpan={11} className="bg-gray-50/50 px-4 py-4">
             <div className="space-y-4">
               <h3 className="font-semibold text-gray-900">Category Breakdown</h3>
 

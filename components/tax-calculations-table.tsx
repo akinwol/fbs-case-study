@@ -1,8 +1,9 @@
 import { db } from "@/lib/drizzle";
-import { taxCalculations } from "@/lib/schema";
+import { taxCalculations, emails } from "@/lib/schema";
 import { desc, sql, eq, or, ilike } from "drizzle-orm";
 import PaginationControls from "./pagination-controls";
 import TaxCalcDetailsRow from "./tax-calc-details-row";
+import { SetupEmailsButton } from "./setup-emails-button";
 
 const PAGE_SIZE = 10;
 
@@ -40,8 +41,26 @@ export default async function TaxCalculationsTable({
     );
   }
 
-  // Fetch tax calculations with pagination and filters
-  let query = db.select().from(taxCalculations).orderBy(desc(taxCalculations.createdAt));
+  // Fetch tax calculations with email status via LEFT JOIN
+  let query = db
+    .select({
+      id: taxCalculations.id,
+      jobId: taxCalculations.jobId,
+      type: taxCalculations.type,
+      customerId: taxCalculations.customerId,
+      email: taxCalculations.email,
+      name: taxCalculations.name,
+      taxYear: taxCalculations.taxYear,
+      totalPaid: taxCalculations.totalPaid,
+      eligibleAmount: taxCalculations.eligibleAmount,
+      calculatedCredit: taxCalculations.calculatedCredit,
+      details: taxCalculations.details,
+      createdAt: taxCalculations.createdAt,
+      emailStatus: emails.status,
+    })
+    .from(taxCalculations)
+    .leftJoin(emails, eq(taxCalculations.id, emails.taxCalculationId))
+    .orderBy(desc(taxCalculations.createdAt));
 
   if (whereConditions.length > 0) {
     query = query.where(whereConditions.length === 1 ? whereConditions[0] : undefined) as any;
@@ -71,6 +90,7 @@ export default async function TaxCalculationsTable({
             {duration}ms)
           </p>
         </div>
+        <SetupEmailsButton />
       </div>
 
       {calcsData.length === 0 ? (
@@ -107,6 +127,9 @@ export default async function TaxCalculationsTable({
                   </th>
                   <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">
                     Job ID
+                  </th>
+                  <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">
+                    Email Status
                   </th>
                   <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">
                     Created
