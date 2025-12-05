@@ -47,7 +47,7 @@ export const taxCalculations = pgTable("tax_calculations", {
   eligibleAmount: decimal("eligible_amount", { precision: 10, scale: 2 }),
   calculatedCredit: decimal("calculated_credit", { precision: 10, scale: 2 }),
   details: jsonb("details"), // category breakdown
-  createdAt: timestamp("created_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const emails = pgTable("emails", {
