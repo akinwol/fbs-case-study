@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import TaxCalculationsTable from "@/components/tax-calculations-table";
 import TaxCalcFilters from "@/components/tax-calc-filters";
-import TablePlaceholder from "@/components/table-placeholder";
+import { GenericTableSkeleton } from "@/components/generic-table-skeleton";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,7 @@ export default function CalculationsPage({
       <div className="w-full space-y-6">
         <TaxCalcFilters />
 
-        <Suspense fallback={<TablePlaceholder />}>
+        <Suspense fallback={<GenericTableSkeleton />}>
           <TaxCalculationsTable
             page={searchParams.page}
             jobId={searchParams.jobId}

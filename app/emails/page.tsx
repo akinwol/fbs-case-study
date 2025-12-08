@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import EmailsTable from "@/components/emails-table";
 import EmailFilters from "@/components/email-filters";
+import { GenericTableSkeleton } from "@/components/generic-table-skeleton";
 
 export const dynamic = "force-dynamic";
 
@@ -18,13 +19,7 @@ export default async function EmailsPage({ searchParams }: EmailsPageProps) {
   return (
     <main className="container mx-auto px-4 py-8">
       <EmailFilters />
-      <Suspense
-        fallback={
-          <div className="bg-white/30 p-12 shadow-xl ring-1 ring-gray-900/5 rounded-lg backdrop-blur-lg text-center">
-            <p className="text-gray-600">Loading email records...</p>
-          </div>
-        }
-      >
+      <Suspense fallback={<GenericTableSkeleton rows={10} columns={9} />}>
         <EmailsTable page={page} status={status} />
       </Suspense>
     </main>
