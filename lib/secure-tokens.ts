@@ -2,6 +2,7 @@ import { db } from "@/lib/drizzle";
 import { secureTokens, taxCalculations } from "@/lib/schema";
 import { eq, and } from "drizzle-orm";
 import { randomBytes } from "crypto";
+import { appConfig } from "@/lib/config";
 
 /**
  * Generate a cryptographically secure random token
@@ -13,7 +14,7 @@ export function generateSecureToken(): string {
 /**
  * Create a secure token for a tax calculation
  * @param taxCalculationId - The ID of the tax calculation
- * @param expiresInMinutes - How long the token should be valid (default from env)
+ * @param expiresInMinutes - How long the token should be valid (default from config)
  * @returns The generated token string
  */
 export async function createTokenForCalculation(
@@ -21,7 +22,7 @@ export async function createTokenForCalculation(
   expiresInMinutes?: number
 ): Promise<string> {
   const token = generateSecureToken();
-  const expiry = expiresInMinutes || parseInt(process.env.TOKEN_EXPIRY_MINUTES || "10080"); // Default 7 days
+  const expiry = expiresInMinutes || appConfig.tokens.expiryMinutes;
 
   const expiresAt = new Date();
   expiresAt.setMinutes(expiresAt.getMinutes() + expiry);

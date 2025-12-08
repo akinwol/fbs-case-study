@@ -35,7 +35,8 @@ export default function OFTTCNotificationEmail({
     <Html>
       <Head />
       <Preview>
-        Your {taxYear} Ontario Fertility Tax Credit summary is ready to view
+        Your {taxYear.toString()} Ontario Fertility Tax Credit summary is ready
+        to view
       </Preview>
       <Tailwind>
         <Body className="bg-gray-100 font-sans">

@@ -13,6 +13,7 @@ import {
   Tailwind,
 } from "@react-email/components";
 import * as React from "react";
+import { appConfig } from "@/lib/config";
 
 interface OFTTCEmailProps {
   patientName: string;
@@ -55,7 +56,7 @@ export default function OFTTCNotificationEmail({
     <Html>
       <Head />
       <Preview>
-        Your {taxYear} Ontario Fertility Tax Credit Summary -{" "}
+        Your {taxYear.toString()} Ontario Fertility Tax Credit Summary -{" "}
         {formatCurrency(estimatedCredit)} estimated credit
       </Preview>
       <Tailwind>
@@ -77,7 +78,7 @@ export default function OFTTCNotificationEmail({
                 Dear {patientName},
               </Text>
               <Text className="text-gray-700 text-base leading-relaxed m-0">
-                We're reaching out to help you with the{" "}
+                We&apos;re reaching out to help you with the{" "}
                 <strong>Ontario Fertility Treatment Tax Credit (OFTTC)</strong>,
                 a refundable tax credit for fertility-related expenses paid in{" "}
                 {taxYear}.
@@ -199,9 +200,11 @@ export default function OFTTCNotificationEmail({
             {/* Footer */}
             <Section className="bg-gray-50 px-10 py-5 text-center">
               <Text className="text-gray-500 text-xs m-0">
-                Fertility Billing Solutions
+                {appConfig.clinic.name}
                 <br />
-                Questions? Contact our billing department.
+                Powered by {appConfig.billingService.name}
+                <br />
+                {appConfig.billingService.supportMessage}
               </Text>
             </Section>
           </Container>

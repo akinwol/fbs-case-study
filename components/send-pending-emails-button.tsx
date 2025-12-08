@@ -16,7 +16,7 @@ export function SendPendingEmailsButton() {
         } else {
           toast.success(result.message, {
             description:
-              result.failedCount > 0
+              result?.failedCount && result.failedCount > 0
                 ? `${result.sentCount} sent, ${result.failedCount} failed`
                 : `Successfully sent ${result.sentCount} emails`,
           });

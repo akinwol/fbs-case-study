@@ -2,6 +2,7 @@
 
 import { getTokenExpiryInfo } from "@/lib/utils/token-expiry";
 import DownloadPDFButton from "./download-pdf-button";
+import { appConfig } from "@/lib/config";
 
 interface TaxReceiptViewProps {
   data: {
@@ -69,7 +70,7 @@ export default function TaxReceiptView({
             Dear {data.name || "Valued Patient"},
           </p>
           <p className="text-gray-700 text-base">
-            We're reaching out to help you with the{" "}
+            We&apos;re reaching out to help you with the{" "}
             <strong>Ontario Fertility Treatment Tax Credit (OFTTC)</strong>, a
             refundable tax credit for fertility-related expenses paid in{" "}
             {data.taxYear}.
@@ -194,9 +195,11 @@ export default function TaxReceiptView({
         {/* Footer */}
         <div className="bg-gray-50 px-10 py-5 text-center">
           <p className="text-gray-500 text-xs">
-            Fertility Billing Solutions
+            {appConfig.clinic.name}
             <br />
-            Questions? Contact our billing department.
+            Powered by {appConfig.billingService.name}
+            <br />
+            {appConfig.billingService.supportMessage}
           </p>
         </div>
       </div>

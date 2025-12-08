@@ -1,25 +1,25 @@
-import './globals.css'
-import { Inter } from 'next/font/google'
-import ConditionalNav from '@/components/conditional-nav'
-import { Toaster } from 'sonner'
+import "./globals.css";
+import { Inter } from "next/font/google";
+import ConditionalNav from "@/components/conditional-nav";
+import { Toaster } from "sonner";
 
 export const metadata = {
-  metadataBase: new URL('https://postgres-drizzle.vercel.app'),
-  title: 'FGR Admin Dashboard',
+  metadataBase: new URL("https://postgres-drizzle.vercel.app"),
+  title: "FGR Admin Dashboard",
   description:
-    'Admin dashboard for managing OFTTC jobs, tax calculations, and email notifications',
-}
+    "Admin dashboard for managing OFTTC jobs, tax calculations, and email notifications",
+};
 
 const inter = Inter({
-  variable: '--font-inter',
-  subsets: ['latin'],
-  display: 'swap',
-})
+  variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
 
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
   return (
     <html lang="en">
@@ -31,5 +31,5 @@ export default function RootLayout({
         </div>
       </body>
     </html>
-  )
+  );
 }

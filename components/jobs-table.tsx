@@ -126,7 +126,7 @@ export default async function JobsTable({ page = "1" }: JobsTableProps) {
                       {job.processedCount ?? 0} / {job.totalCustomers ?? 0}
                     </td>
                     <td className="py-3 px-4 text-sm text-gray-500">
-                      {timeAgo(job.createdAt)}
+                      {job.createdAt && timeAgo(job.createdAt)}
                     </td>
                     <td className="py-3 px-4 text-sm text-gray-500">
                       {job.completedAt ? timeAgo(job.completedAt) : "-"}
@@ -134,16 +134,21 @@ export default async function JobsTable({ page = "1" }: JobsTableProps) {
                     <td className="py-3 px-4 text-sm">
                       <div className="flex gap-2">
                         {job.status === "failed" && (
-                          <RetryJobButton jobId={job.id} taxYear={job.taxYear} />
+                          <RetryJobButton
+                            jobId={job.id}
+                            taxYear={job.taxYear}
+                          />
                         )}
-                        {job.status === "completed" && job.processedCount && job.processedCount > 0 && (
-                          <Link
-                            href={`/calculations?jobId=${job.id}`}
-                            className="px-3 py-1 text-xs rounded-md font-medium transition-colors bg-blue-600 text-white hover:bg-blue-700"
-                          >
-                            View {job.processedCount} Calcs →
-                          </Link>
-                        )}
+                        {job.status === "completed" &&
+                          job.processedCount &&
+                          job.processedCount > 0 && (
+                            <Link
+                              href={`/calculations?jobId=${job.id}`}
+                              className="px-3 py-1 text-xs rounded-md font-medium transition-colors bg-blue-600 text-white hover:bg-blue-700"
+                            >
+                              View {job.processedCount} Calcs →
+                            </Link>
+                          )}
                       </div>
                     </td>
                   </tr>

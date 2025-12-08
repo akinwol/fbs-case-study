@@ -61,7 +61,6 @@ export async function simulateJobError(taxYear: number) {
       job: failedJob,
     };
   } catch (error) {
-    console.error("Error simulating job failure:", error);
     return {
       success: false,
       error:
@@ -181,7 +180,6 @@ export async function createJob(taxYear: number, retryJobId?: string) {
       job: result,
     };
   } catch (error) {
-    console.error("Error creating job:", error);
     return {
       success: false,
       error: error instanceof Error ? error.message : "Failed to create job",
