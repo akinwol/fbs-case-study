@@ -3,7 +3,6 @@ import { users as UsersTable } from "@/lib/schema";
 import { timeAgo } from "@/lib/utils";
 import Image from "next/image";
 import RefreshButton from "./refresh-button";
-// import { seed } from "@/lib/seed";
 
 export default async function Table() {
   let users;
@@ -12,10 +11,7 @@ export default async function Table() {
     users = await db.select().from(UsersTable);
   } catch (e: any) {
     if (e.message === `relation "profiles" does not exist`) {
-      // Table is not created yet
-      // await seed()
-      startTime = Date.now();
-      users = await db.select().from(UsersTable);
+      throw new Error("Database table 'profiles' does not exist. Please run database migrations.");
     } else {
       throw e;
     }

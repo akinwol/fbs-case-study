@@ -5,15 +5,17 @@ import { GenericTableSkeleton } from "@/components/generic-table-skeleton";
 export const dynamic = "force-dynamic";
 
 interface HomeProps {
-  searchParams: { page?: string };
+  searchParams: Promise<{ page?: string }>;
 }
 
-export default function Home({ searchParams }: HomeProps) {
+export default async function Home({ searchParams }: HomeProps) {
+  const { page } = await searchParams;
+
   return (
     <main className="container mx-auto px-4 py-8">
       <div className="w-full">
         <Suspense fallback={<GenericTableSkeleton rows={5} columns={7} />}>
-          <JobsTable page={searchParams.page} />
+          <JobsTable page={page} />
         </Suspense>
       </div>
     </main>

@@ -6,8 +6,9 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { generateMockCustomers } from "@/lib/mock-stripe";
 import { calculateOFTTC } from "@/lib/ofttc-calculator";
+import { appConfig } from "@/lib/config";
 
-const MOCK_CUSTOMER_COUNT = 10;
+const MOCK_CUSTOMER_COUNT = appConfig.mockData.customerCount;
 
 const ERROR_MESSAGES = [
   "Database connection timeout",

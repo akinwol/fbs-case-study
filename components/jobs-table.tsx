@@ -1,12 +1,11 @@
-import { db } from "@/lib/drizzle";
-import { jobs } from "@/lib/schema";
 import { timeAgo } from "@/lib/utils";
-import { desc, sql } from "drizzle-orm";
 import PaginationControls from "./pagination-controls";
 import { RetryJobButton } from "./retry-job-button";
 import Link from "next/link";
+import { appConfig } from "@/lib/config";
+import { getJobs } from "@/lib/data";
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = appConfig.pagination.jobsPageSize;
 
 interface JobsTableProps {
   page?: string;
@@ -14,25 +13,16 @@ interface JobsTableProps {
 
 export default async function JobsTable({ page = "1" }: JobsTableProps) {
   const currentPage = Math.max(1, parseInt(page) || 1);
-  const offset = (currentPage - 1) * PAGE_SIZE;
 
   const startTime = Date.now();
 
-  // Fetch jobs with pagination
-  const jobsData = await db
-    .select()
-    .from(jobs)
-    .orderBy(desc(jobs.createdAt))
-    .limit(PAGE_SIZE)
-    .offset(offset);
-
-  // Get total count for pagination
-  const [{ value: totalCount }] = await db
-    .select({ value: sql<number>`count(*)::int` })
-    .from(jobs);
+  // Fetch jobs using data access layer
+  const { data: jobsData, totalCount, totalPages } = await getJobs(
+    currentPage,
+    PAGE_SIZE
+  );
 
   const duration = Date.now() - startTime;
-  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
   // Status badge styling
   const getStatusBadge = (status: string | null) => {

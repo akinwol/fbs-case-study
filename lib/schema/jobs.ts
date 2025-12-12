@@ -1,3 +1,10 @@
+/**
+ * Core schema for jobs, tax calculations, emails, and secure tokens
+ *
+ * This file contains the main domain tables for the OFTTC tax credit system.
+ * Tables are organized by domain with clear section markers.
+ */
+
 import {
   pgTable,
   uuid,
@@ -6,25 +13,18 @@ import {
   decimal,
   timestamp,
   jsonb,
-  pgEnum,
 } from "drizzle-orm/pg-core";
 import { users } from "./users";
+import {
+  jobStatusEnum,
+  jobTypeEnum,
+  emailStatusEnum,
+  emailTypesEnum,
+} from "./enums";
 
-export const jobStatusEnum = pgEnum("job_status", [
-  "processing",
-  "completed",
-  "failed",
-]);
-
-export const jobTypeEnum = pgEnum("job_type", ["ofttc"]);
-
-export const emailStatusEnum = pgEnum("email_status", [
-  "pending",
-  "sent",
-  "failed",
-]);
-
-export const emailTypesEnum = pgEnum("email_types", ["ofttc_notification"]);
+// ============================================================================
+// JOBS - Batch processing for tax calculations
+// ============================================================================
 
 export const jobs = pgTable("jobs", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -43,6 +43,10 @@ export const jobs = pgTable("jobs", {
   completedAt: timestamp("completed_at"),
 });
 
+// ============================================================================
+// TAX CALCULATIONS - Individual customer OFTTC calculations
+// ============================================================================
+
 export const taxCalculations = pgTable("tax_calculations", {
   id: uuid("id").primaryKey().defaultRandom(),
   jobId: uuid("job_id").references(() => jobs.id),
@@ -58,6 +62,10 @@ export const taxCalculations = pgTable("tax_calculations", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+// ============================================================================
+// EMAILS - Email delivery tracking for tax receipts
+// ============================================================================
 
 export const emails = pgTable("emails", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -78,6 +86,10 @@ export const emails = pgTable("emails", {
     () => taxCalculations.id
   ),
 });
+
+// ============================================================================
+// SECURE TOKENS - Time-limited access tokens for patient receipts
+// ============================================================================
 
 export const secureTokens = pgTable("secure_tokens", {
   id: uuid("id").primaryKey().defaultRandom(),

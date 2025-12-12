@@ -18,4 +18,13 @@ export const appConfig = {
     expiryMinutes: 10080, // 7 days (default for production)
     // expiryMinutes: 2, // Uncomment for testing
   },
+  // Pagination settings
+  pagination: {
+    defaultPageSize: 10,
+    jobsPageSize: 5, // Smaller for demo purposes
+  },
+  // Mock data settings (for development/demo)
+  mockData: {
+    customerCount: 2, // Number of mock customers to generate per job
+  },
 } as const;

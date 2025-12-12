@@ -5,17 +5,32 @@ import { randomBytes } from "crypto";
 import { appConfig } from "@/lib/config";
 
 /**
- * Generate a cryptographically secure random token
+ * Generates a cryptographically secure random token
+ *
+ * Uses Node.js crypto.randomBytes with 32 bytes of entropy,
+ * encoded as base64url for URL-safe usage.
+ *
+ * @returns A 43-character URL-safe random string
  */
 export function generateSecureToken(): string {
   return randomBytes(32).toString("base64url");
 }
 
 /**
- * Create a secure token for a tax calculation
- * @param taxCalculationId - The ID of the tax calculation
- * @param expiresInMinutes - How long the token should be valid (default from config)
- * @returns The generated token string
+ * Creates a secure token for accessing a tax calculation
+ *
+ * Generates a cryptographically secure token and stores it in the database
+ * with an expiration time. Used for time-limited patient access to tax receipts.
+ *
+ * @param taxCalculationId - UUID of the tax calculation to grant access to
+ * @param expiresInMinutes - Optional token lifetime in minutes (defaults to appConfig.tokens.expiryMinutes)
+ * @returns The generated token string (43 characters, URL-safe)
+ *
+ * @example
+ * ```typescript
+ * const token = await createTokenForCalculation("calc-123", 10080); // 7 days
+ * const link = `https://app.com/tax-receipt/${token}`;
+ * ```
  */
 export async function createTokenForCalculation(
   taxCalculationId: string,
@@ -37,9 +52,27 @@ export async function createTokenForCalculation(
 }
 
 /**
- * Validate a token and return the associated tax calculation data
- * @param token - The token to validate
- * @returns Tax calculation data if valid, null otherwise
+ * Validates a token and returns associated tax calculation data
+ *
+ * Checks if the token exists, is not revoked, and is not expired.
+ * Marks the token as used on first successful validation.
+ *
+ * @param token - The token string to validate
+ * @returns Validation result object with:
+ *   - `valid`: boolean indicating if token is valid
+ *   - `reason`: "invalid" | "revoked" | "expired" | null
+ *   - `data`: tax calculation data if token exists (null for invalid tokens)
+ *
+ * @example
+ * ```typescript
+ * const result = await validateToken("abc123...");
+ * if (result.valid && result.data) {
+ *   // Show tax receipt
+ *   console.log(result.data.calculatedCredit);
+ * } else if (result.reason === "expired") {
+ *   // Show "request new link" form
+ * }
+ * ```
  */
 export async function validateToken(token: string) {
   const now = new Date();
@@ -95,8 +128,19 @@ export async function validateToken(token: string) {
 }
 
 /**
- * Revoke all existing tokens for a tax calculation
- * @param taxCalculationId - The ID of the tax calculation
+ * Revokes all existing active tokens for a tax calculation
+ *
+ * Called before generating a new token to invalidate old links.
+ * Only affects non-revoked tokens for the specified tax calculation.
+ *
+ * @param taxCalculationId - UUID of the tax calculation whose tokens should be revoked
+ *
+ * @example
+ * ```typescript
+ * // When patient requests a new link
+ * await revokeOldTokens(taxCalcId);  // Invalidate old links
+ * const newToken = await createTokenForCalculation(taxCalcId);  // Generate new one
+ * ```
  */
 export async function revokeOldTokens(taxCalculationId: string): Promise<void> {
   await db

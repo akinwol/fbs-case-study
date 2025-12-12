@@ -3,9 +3,20 @@
 import { useState } from "react";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import { CategoryBreakdown } from "@/lib/ofttc-calculator";
 
 interface DownloadPDFButtonProps {
-  data: any;
+  data: {
+    name: string | null;
+    email: string;
+    customerId: string;
+    taxYear: number;
+    totalPaid: string | null;
+    eligibleAmount: string | null;
+    calculatedCredit: string | null;
+    details: CategoryBreakdown;
+    createdAt: Date;
+  };
   token: string;
   patientName: string;
 }

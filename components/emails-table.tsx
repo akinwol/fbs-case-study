@@ -1,11 +1,10 @@
-import { db } from "@/lib/drizzle";
-import { emails, taxCalculations } from "@/lib/schema";
-import { desc, sql, eq } from "drizzle-orm";
 import PaginationControls from "./pagination-controls";
 import EmailRow from "./email-row";
 import { SendPendingEmailsButton } from "./send-pending-emails-button";
+import { appConfig } from "@/lib/config";
+import { getEmails } from "@/lib/data";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = appConfig.pagination.defaultPageSize;
 
 interface EmailsTableProps {
   page?: string;
@@ -17,56 +16,22 @@ export default async function EmailsTable({
   status,
 }: EmailsTableProps) {
   const currentPage = Math.max(1, parseInt(page) || 1);
-  const offset = (currentPage - 1) * PAGE_SIZE;
 
   const startTime = Date.now();
 
-  // Fetch emails with their related tax calculation data
-  let query = db
-    .select({
-      id: emails.id,
-      type: emails.type,
-      taxCalculationId: emails.taxCalculationId,
-      recipientEmail: emails.recipientEmail,
-      recipientName: emails.recipientName,
-      status: emails.status,
-      errorMessage: emails.errorMessage,
-      sentAt: emails.sentAt,
-      createdAt: emails.createdAt,
-      customerId: taxCalculations.customerId,
-      taxYear: taxCalculations.taxYear,
-      calculatedCredit: taxCalculations.calculatedCredit,
-    })
-    .from(emails)
-    .innerJoin(taxCalculations, eq(emails.taxCalculationId, taxCalculations.id))
-    .orderBy(desc(emails.createdAt));
-
-  // Filter by status if provided
-  if (status) {
-    query = query.where(eq(emails.status, status as "pending" | "sent" | "failed")) as any;
-  }
-
-  const emailsData = await query.limit(PAGE_SIZE).offset(offset);
-
-  // Get total count for pagination
-  let countQuery = db
-    .select({ value: sql<number>`count(*)::int` })
-    .from(emails);
-
-  if (status) {
-    countQuery = countQuery.where(eq(emails.status, status as "pending" | "sent" | "failed")) as any;
-  }
-
-  const [{ value: totalCount }] = await countQuery;
+  // Fetch emails using data access layer
+  const {
+    data: emailsData,
+    totalCount,
+    totalPages,
+    pendingCount,
+  } = await getEmails({
+    page: currentPage,
+    pageSize: PAGE_SIZE,
+    status,
+  });
 
   const duration = Date.now() - startTime;
-  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
-
-  // Count pending emails
-  const [{ value: pendingCount }] = await db
-    .select({ value: sql<number>`count(*)::int` })
-    .from(emails)
-    .where(eq(emails.status, "pending"));
 
   return (
     <div className="bg-white/30 p-8 shadow-xl ring-1 ring-gray-900/5 rounded-lg backdrop-blur-lg w-full mx-auto">

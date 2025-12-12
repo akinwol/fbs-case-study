@@ -11,8 +11,6 @@ export default async function TaxReceiptPage({ params }: TaxReceiptPageProps) {
   const { token } = await params;
   const validation = await validateToken(token);
 
-  console.log("Token validation result:", validation);
-
   // Invalid token - show 404
   if (!validation.valid && validation.reason === "invalid") {
     notFound();

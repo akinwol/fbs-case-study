@@ -1,11 +1,10 @@
-import { db } from "@/lib/drizzle";
-import { taxCalculations, emails } from "@/lib/schema";
-import { desc, sql, eq, or, ilike } from "drizzle-orm";
 import PaginationControls from "./pagination-controls";
 import TaxCalcDetailsRow from "./tax-calc-details-row";
 import { SetupEmailsButton } from "./setup-emails-button";
+import { appConfig } from "@/lib/config";
+import { getTaxCalculations } from "@/lib/data";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = appConfig.pagination.defaultPageSize;
 
 interface TaxCalculationsTableProps {
   page?: string;
@@ -19,66 +18,18 @@ export default async function TaxCalculationsTable({
   search,
 }: TaxCalculationsTableProps) {
   const currentPage = Math.max(1, parseInt(page) || 1);
-  const offset = (currentPage - 1) * PAGE_SIZE;
 
   const startTime = Date.now();
 
-  // Build where conditions
-  const whereConditions = [];
-
-  if (jobId) {
-    whereConditions.push(eq(taxCalculations.jobId, jobId));
-  }
-
-  if (search) {
-    const searchPattern = `%${search}%`;
-    whereConditions.push(
-      or(
-        ilike(taxCalculations.name, searchPattern),
-        ilike(taxCalculations.email, searchPattern),
-        ilike(taxCalculations.customerId, searchPattern)
-      )
-    );
-  }
-
-  // Fetch tax calculations with email status via LEFT JOIN
-  let query = db
-    .select({
-      id: taxCalculations.id,
-      jobId: taxCalculations.jobId,
-      type: taxCalculations.type,
-      customerId: taxCalculations.customerId,
-      email: taxCalculations.email,
-      name: taxCalculations.name,
-      taxYear: taxCalculations.taxYear,
-      totalPaid: taxCalculations.totalPaid,
-      eligibleAmount: taxCalculations.eligibleAmount,
-      calculatedCredit: taxCalculations.calculatedCredit,
-      details: taxCalculations.details,
-      createdAt: taxCalculations.createdAt,
-      emailStatus: emails.status,
-    })
-    .from(taxCalculations)
-    .leftJoin(emails, eq(taxCalculations.id, emails.taxCalculationId))
-    .orderBy(desc(taxCalculations.createdAt));
-
-  if (whereConditions.length > 0) {
-    query = query.where(whereConditions.length === 1 ? whereConditions[0] : undefined) as any;
-  }
-
-  const calcsData = await query.limit(PAGE_SIZE).offset(offset);
-
-  // Get total count for pagination
-  let countQuery = db.select({ value: sql<number>`count(*)::int` }).from(taxCalculations);
-
-  if (whereConditions.length > 0) {
-    countQuery = countQuery.where(whereConditions.length === 1 ? whereConditions[0] : undefined) as any;
-  }
-
-  const [{ value: totalCount }] = await countQuery;
+  // Fetch tax calculations using data access layer
+  const { data: calcsData, totalCount, totalPages } = await getTaxCalculations({
+    page: currentPage,
+    pageSize: PAGE_SIZE,
+    jobId,
+    search,
+  });
 
   const duration = Date.now() - startTime;
-  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
   return (
     <div className="bg-white/30 p-8 shadow-xl ring-1 ring-gray-900/5 rounded-lg backdrop-blur-lg w-full mx-auto">
